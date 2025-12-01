@@ -1,0 +1,14 @@
+.{
+    .name = .cliFFTop,
+    .version = "0.2.0",
+    .minimum_zig_version = "0.15.2",
+    .fingerprint = 0xe8b22a0227fcf392,
+    .dependencies = .{},
+    .paths = .{
+        "cliFFTop",
+        "cliFFTop/cliFFTop.zig",
+        "cliFFTop/src",
+        "build.zig",
+        "build.zig.zon",
+    },
+}

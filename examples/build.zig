@@ -10,7 +10,7 @@ pub fn build(b: *std.Build) !void {
     const run_step = b.step("run", "Run the demo");
     const test_step = b.step("test", "Run unit tests");
 
-    const targs = [_]Targ {
+    const targs = [_]Targ{
         .{
             .name = "reference",
             .src = "src/reference.zig",
@@ -56,31 +56,31 @@ pub fn build(b: *std.Build) !void {
     }
 }
 
-
 const Targ = struct {
     name: []const u8,
     src: []const u8,
     link_fftw: bool = false,
 
     pub fn build(self: Targ, b: *std.Build, target: anytype, optimize: anytype, run_step: anytype, test_step: anytype) void {
+        const module = b.addModule(self.name, .{
+            .root_source_file = b.path(self.src),
+            .target = target,
+            .optimize = optimize,
+        });
 
         var exe = b.addExecutable(.{
             .name = self.name,
-            .root_source_file = b.path(self.src),
-            .target = target, 
-            .optimize = optimize
+            .root_module = module,
         });
 
-        if(self.link_fftw){
+        if (self.link_fftw) {
             exe.linkSystemLibrary("fftw3");
             exe.linkLibC();
         }
 
         b.installArtifact(exe);
 
-        b.getInstallStep().dependOn(&b.addInstallArtifact(exe, .{
-            .dest_dir = .{ .override = .{ .custom = "../bin"}}
-        }).step);
+        b.getInstallStep().dependOn(&b.addInstallArtifact(exe, .{ .dest_dir = .{ .override = .{ .custom = "../bin" } } }).step);
 
         const run_cmd = b.addRunArtifact(exe);
         run_cmd.step.dependOn(b.getInstallStep());
@@ -91,7 +91,7 @@ const Targ = struct {
 
         run_step.dependOn(&run_cmd.step);
 
-        const  cliFFTop_dep = b.dependency("cliFFTop_zon_name", .{ // as declared in build.zig.zon
+        const cliFFTop_dep = b.dependency("cliFFTop_zon_name", .{ // as declared in build.zig.zon
             .target = target,
             .optimize = optimize,
         });
@@ -101,6 +101,5 @@ const Targ = struct {
         exe.root_module.addImport("cliFFTop_build_name", cliFFTop_mod); // name to use when importing
 
         _ = test_step;
-
     }
 };
